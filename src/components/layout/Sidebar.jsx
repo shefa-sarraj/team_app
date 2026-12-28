@@ -37,8 +37,8 @@ function TeamRow({ label, count, isActive, onClick, avatar }) {
         aria-pressed={isActive}
         className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400 ${
           isActive
-            ? 'bg-white font-semibold text-slate-900 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-50 dark:ring-slate-700'
-            : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
+            ? 'bg-slate-100 font-semibold text-slate-900 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-50 dark:ring-slate-700'
+            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
         }`}
       >
         {avatar}
@@ -66,7 +66,7 @@ function Sidebar({
   const openTotal = team.reduce((sum, person) => sum + person.open, 0)
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50 px-4 py-5 lg:flex dark:border-slate-800 dark:bg-slate-950">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-300/80 bg-white px-4 py-5 shadow-[4px_0_24px_-12px_rgba(18,26,43,0.18)] lg:flex dark:border-slate-700/70 dark:bg-slate-900 dark:shadow-[4px_0_24px_-12px_rgba(0,0,0,0.6)]">
       <div className="mb-8 flex items-center gap-3 px-1">
         <Logo />
         <div className="leading-tight">
@@ -81,7 +81,7 @@ function Sidebar({
         <a
           href="#board"
           aria-current="page"
-          className="flex items-center gap-2.5 rounded-lg bg-slate-900 px-2.5 py-2 text-[15px] font-semibold text-white dark:bg-slate-800"
+          className="flex items-center gap-2.5 rounded-lg bg-slate-900 px-2.5 py-2 text-[15px] font-semibold text-white dark:bg-slate-100 dark:text-slate-900"
         >
           <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <rect x="2.75" y="3.75" width="4" height="12.5" rx="1.25" stroke="currentColor" strokeWidth="1.5" />
@@ -103,7 +103,7 @@ function Sidebar({
             isActive={activeAssignee === 'all'}
             onClick={() => onSelectAssignee('all')}
             avatar={
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
                 <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <circle cx="6" cy="5.5" r="2.25" stroke="currentColor" strokeWidth="1.4" />
                   <path d="M2 13c.6-2.2 2.1-3.3 4-3.3s3.4 1.1 4 3.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
@@ -128,7 +128,7 @@ function Sidebar({
         </p>
       </div>
 
-      <div className="mt-4 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+      <div className="mt-4 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700/70">
         {isDemo && (
           <p className="rounded-lg bg-saffron-200/60 px-3 py-2 text-[13px] leading-snug text-saffron-700 dark:bg-saffron-400/10 dark:text-saffron-200">
             Demo data. The API is offline, so changes stay in this browser.

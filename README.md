@@ -12,10 +12,12 @@
 
 ## Features
 
-- Board with **To do**, **In progress** and **Done** columns
-- Create, edit and delete tasks with title, description, assignee, priority and due date
+- Dashboard layout: a sidebar with the team, a stats row and a **To do** / **In progress** / **Done** board
+- Stats: tasks done, a flow bar of how work splits across columns, average progress, in progress, due this week and overdue
+- Create, edit and delete tasks with title, description, assignee, priority, progress and due date
+- Progress bar on every task; dropping a task on **Done** completes it
 - Drag and drop tasks between columns, with overdue tasks highlighted
-- Filter tasks by status, priority and assignee
+- Filter by person from the sidebar (with open-task counts) and by priority
 - Light and dark theme toggle, confirm dialogs and toast messages
 - Validated REST API with consistent responses and error handling
 

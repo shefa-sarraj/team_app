@@ -9,7 +9,8 @@
  * their changes survive a page reload.
  */
 
-const STORAGE_KEY = 'team-app:demo-tasks'
+// v2: sample tasks carry progress. A new key gives returning visitors the new sample board.
+const STORAGE_KEY = 'team-app:demo-tasks:v2'
 
 // Dates relative to today, so the sample board never goes stale.
 function daysFromToday(days) {
@@ -26,6 +27,7 @@ function seedTasks() {
   const seed = [
     {
       title: 'Design the onboarding flow',
+      progress: 60,
       description: 'Wireframes for sign-up, team invite and first board.',
       assignee: 'Sara Haddad',
       priority: 'high',
@@ -34,6 +36,7 @@ function seedTasks() {
     },
     {
       title: 'Set up CI for the API',
+      progress: 0,
       description: 'Run lint and tests on every pull request.',
       assignee: 'Omar Khalil',
       priority: 'medium',
@@ -42,6 +45,7 @@ function seedTasks() {
     },
     {
       title: 'Fix date picker on Safari',
+      progress: 15,
       description: 'The due date input shows an empty value after editing.',
       assignee: 'Lina Nasser',
       priority: 'high',
@@ -50,6 +54,7 @@ function seedTasks() {
     },
     {
       title: 'Write the API docs',
+      progress: 10,
       description: 'Endpoints, request bodies and error responses.',
       assignee: 'Omar Khalil',
       priority: 'low',
@@ -58,6 +63,7 @@ function seedTasks() {
     },
     {
       title: 'Add dark mode',
+      progress: 100,
       description: 'Theme toggle that remembers the choice.',
       assignee: 'Sara Haddad',
       priority: 'medium',
@@ -66,6 +72,7 @@ function seedTasks() {
     },
     {
       title: 'Filter tasks by assignee',
+      progress: 35,
       description: 'Dropdown with every person who has a task.',
       assignee: 'Lina Nasser',
       priority: 'medium',
@@ -74,6 +81,7 @@ function seedTasks() {
     },
     {
       title: 'Prepare the sprint demo',
+      progress: 100,
       description: '',
       assignee: 'Yousef Amin',
       priority: 'low',
@@ -145,6 +153,7 @@ export async function createTask(values) {
     priority: 'medium',
     status: 'todo',
     dueDate: '',
+    progress: 0,
     ...values,
     createdAt: now,
     updatedAt: now,

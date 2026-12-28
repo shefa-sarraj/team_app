@@ -25,9 +25,9 @@ function FilterBar({ filters, assigneeOptions = [], onChange }) {
 
   const isFiltered = filters.priority !== 'all' || filters.assignee !== 'all'
   const selectClass =
-    'app-select rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:border-slate-300 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600'
+    'app-select rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:border-slate-300 focus:border-saffron-400 focus:outline-none focus:ring-2 focus:ring-saffron-400/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600'
   const labelClass =
-    'flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400'
+    'flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400'
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -48,7 +48,8 @@ function FilterBar({ filters, assigneeOptions = [], onChange }) {
         </select>
       </label>
 
-      <label className={labelClass}>
+      {/* On large screens the sidebar team list is the assignee filter. */}
+      <label className={`${labelClass} lg:hidden`}>
         Assignee
         <select
           name="assignee"

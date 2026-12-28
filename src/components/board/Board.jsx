@@ -1,8 +1,9 @@
 /**
- * Board — top-level layout for the task board.
+ * Board — the app's dashboard layout.
  *
  * Props:
  *   - tasks           : Task[]              the already-filtered list
+ *   - allTasks        : Task[]              every task, for the sidebar team counts
  *   - isLoading       : boolean
  *   - isDemo          : boolean             true when showing demo data (API unreachable)
  *   - filters         : { priority, assignee }
@@ -15,22 +16,45 @@
  *   - onDeleteTask    : (task) => void      asks App to confirm + delete
  *   - onMoveTask      : (id, status) => void   drag-and-drop between columns
  *
- * Renders a sticky app bar, a toolbar (task count + overdue badge + FilterBar),
- * and one BoardColumn per entry in COLUMNS, routing each task to its column by
- * matching task.status to column.id.
- *
- * STAGE 6: renders the FilterBar. Counters reflect the filtered list.
+ * Layout: a sidebar (large screens) with the team list as the assignee filter,
+ * and a main area with the page header, the stats row, the filter bar and one
+ * BoardColumn per entry in COLUMNS. Below `lg` the sidebar gives way to a top
+ * bar and the filter bar shows the assignee select instead.
  */
 
 import { COLUMNS } from '../../constants/board'
-import { isOverdue } from '../../utils/formatDate'
 import Button from '../common/Button'
 import ThemeToggle from '../common/ThemeToggle'
 import FilterBar from '../filters/FilterBar'
+import Sidebar from '../layout/Sidebar'
+import StatsRow from '../stats/StatsRow'
 import BoardColumn from './BoardColumn'
+
+function PlusIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// One row per assignee: how many of their tasks are still open, busiest first.
+function buildTeam(allTasks, assigneeOptions) {
+  return assigneeOptions
+    .map((name) => {
+      const theirs = allTasks.filter((task) => task.assignee === name)
+      return {
+        name,
+        total: theirs.length,
+        open: theirs.filter((task) => task.status !== 'done').length,
+      }
+    })
+    .sort((a, b) => b.open - a.open || a.name.localeCompare(b.name))
+}
 
 function Board({
   tasks = [],
+  allTasks = [],
   isLoading = false,
   isDemo = false,
   filters,
@@ -43,119 +67,96 @@ function Board({
   onDeleteTask,
   onMoveTask,
 }) {
-  const overdueCount = tasks.filter((task) => isOverdue(task.dueDate)).length
+  const today = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  })
+  const heading = filters.assignee === 'all' ? 'Team board' : `${filters.assignee}'s tasks`
 
   return (
-    <div className="min-h-full">
-      <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/70">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm dark:bg-indigo-500">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4 10.5 8 14l8-8.5"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <div>
-              <h1 className="text-lg leading-tight font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                Team Task Board
-              </h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Track work from idea to done
-              </p>
-            </div>
-          </div>
+    <div className="flex min-h-full">
+      <Sidebar
+        team={buildTeam(allTasks, assigneeOptions)}
+        activeAssignee={filters.assignee}
+        onSelectAssignee={(assignee) => onFilterChange({ ...filters, assignee })}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        isDemo={isDemo}
+      />
 
-          <div className="flex items-center gap-2.5">
+      <div className="min-w-0 flex-1">
+        {/* Top bar for small screens, where the sidebar is hidden. */}
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-100/90 px-4 py-3 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-950/90">
+          <p className="font-display text-[17px] font-bold tracking-tight text-slate-900 dark:text-slate-50">
+            Team Task Board
+          </p>
+          <div className="flex items-center gap-2">
             {isDemo && (
               <span
                 title="The API is offline, so this board uses sample data saved in your browser."
-                className="hidden items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-600/20 sm:inline-flex dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/20"
+                className="rounded-full bg-saffron-200/70 px-2.5 py-0.5 text-xs font-medium text-saffron-700 dark:bg-saffron-400/10 dark:text-saffron-200"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                Demo mode
+                Demo data
               </span>
             )}
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-            <Button variant="primary" onClick={onAddTask}>
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M8 3v10M3 8h10"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                />
-              </svg>
-              New task
-            </Button>
           </div>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
-        {isLoading ? (
-          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-500 dark:border-slate-700 dark:border-t-slate-400" />
-            Loading tasks…
-          </div>
-        ) : (
-          <>
-            <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200/70 bg-white/70 px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between dark:border-slate-800/70 dark:bg-slate-900/50">
-              <div className="flex items-center gap-2.5 text-sm">
-                <span className="font-semibold text-slate-800 dark:text-slate-100">
-                  {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
-                </span>
-                {overdueCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-600 ring-1 ring-rose-600/15 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-400/20">
-                    {overdueCount} overdue
-                  </span>
-                )}
+        <main id="board" className="mx-auto max-w-[90rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{today}</p>
+              <h1 className="font-display mt-1 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-[2.4rem] dark:text-slate-50">
+                {heading}
+              </h1>
+            </div>
+            <Button variant="primary" onClick={onAddTask}>
+              <PlusIcon />
+              New task
+            </Button>
+          </header>
+
+          {isLoading ? (
+            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-saffron-500 dark:border-slate-700 dark:border-t-saffron-400" />
+              Loading tasks…
+            </div>
+          ) : (
+            <>
+              <StatsRow tasks={tasks} />
+
+              <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">
+                    {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
+                  </span>{' '}
+                  on the board. Drag a card to change its status.
+                </p>
+                <FilterBar
+                  filters={filters}
+                  assigneeOptions={assigneeOptions}
+                  onChange={onFilterChange}
+                />
               </div>
 
-              <FilterBar
-                filters={filters}
-                assigneeOptions={assigneeOptions}
-                onChange={onFilterChange}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              {COLUMNS.map((column) => {
-                const columnTasks = tasks.filter(
-                  (task) => task.status === column.id,
-                )
-                return (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {COLUMNS.map((column) => (
                   <BoardColumn
                     key={column.id}
                     column={column}
-                    tasks={columnTasks}
+                    tasks={tasks.filter((task) => task.status === column.id)}
                     onEditTask={onEditTask}
                     onDeleteTask={onDeleteTask}
                     onMoveTask={onMoveTask}
                   />
-                )
-              })}
-            </div>
-          </>
-        )}
-      </main>
+                ))}
+              </div>
+            </>
+          )}
+        </main>
+      </div>
     </div>
   )
 }

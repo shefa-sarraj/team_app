@@ -24,3 +24,20 @@ export function isOverdue(isoDate) {
   today.setHours(0, 0, 0, 0)
   return due < today
 }
+
+/** True when a task is past its due date and not done yet. */
+export function isTaskOverdue(task) {
+  return task.status !== 'done' && isOverdue(task.dueDate)
+}
+
+/** True when a task that isn't done is due today or within the next `days` days. */
+export function isTaskDueSoon(task, days = 7) {
+  if (task.status === 'done' || !task.dueDate) return false
+  const due = new Date(task.dueDate)
+  if (Number.isNaN(due.getTime())) return false
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const limit = new Date(today)
+  limit.setDate(limit.getDate() + days)
+  return due >= today && due <= limit
+}

@@ -23,6 +23,9 @@ export function useTasks(filters = {}) {
 
   const [tasks, setTasks] = useState([])
   const [assignees, setAssignees] = useState([])
+  // Every task, unfiltered: the sidebar team counts must not shrink when a
+  // filter is active.
+  const [allTasks, setAllTasks] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [errors, setErrors] = useState([])
   const [isDemo, setIsDemo] = useState(taskService.isDemoMode())
@@ -49,8 +52,12 @@ export function useTasks(filters = {}) {
 
   async function refetchAssignees() {
     try {
-      const data = await taskService.listAssignees()
-      setAssignees(data)
+      const [names, everyTask] = await Promise.all([
+        taskService.listAssignees(),
+        taskService.listTasks(),
+      ])
+      setAssignees(names)
+      setAllTasks(everyTask)
     } catch {
       pushError('Failed to load assignees')
     }
@@ -84,8 +91,14 @@ export function useTasks(filters = {}) {
 
     async function load() {
       try {
-        const data = await taskService.listAssignees()
-        if (!cancelled) setAssignees(data)
+        const [names, everyTask] = await Promise.all([
+          taskService.listAssignees(),
+          taskService.listTasks(),
+        ])
+        if (!cancelled) {
+          setAssignees(names)
+          setAllTasks(everyTask)
+        }
       } catch {
         if (!cancelled) pushError('Failed to load assignees')
       }
@@ -134,11 +147,14 @@ export function useTasks(filters = {}) {
   function moveTask(id, nextStatus) {
     const task = tasks.find((task) => task.id === id)
     if (!task || task.status === nextStatus) return
-    updateTask(id, { status: nextStatus })
+    // A task dropped on Done is finished, so its progress is complete too.
+    const changes = nextStatus === 'done' ? { status: nextStatus, progress: 100 } : { status: nextStatus }
+    updateTask(id, changes)
   }
 
   return {
     tasks,
+    allTasks,
     assignees,
     isLoading,
     isDemo,

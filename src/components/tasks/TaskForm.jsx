@@ -7,7 +7,7 @@
  *                                       (id / timestamps are the hook's job)
  *   - onCancel      : () => void
  *
- * Fields: title, description, assignee, priority, dueDate, status.
+ * Fields: title, description, assignee, priority, status, progress, dueDate.
  *
  * Form state is local (useState), seeded once from initialValues. The parent
  * gives this component a `key` tied to the task id, so switching which task
@@ -28,6 +28,7 @@ const EMPTY_TASK = {
   priority: 'medium',
   dueDate: '',
   status: 'todo',
+  progress: 0,
 }
 
 // Keep only the editable fields; ignore id/createdAt/updatedAt if present.
@@ -40,6 +41,7 @@ function toFormValues(task) {
     priority: task.priority ?? 'medium',
     dueDate: task.dueDate ?? '',
     status: task.status ?? 'todo',
+    progress: task.progress ?? 0,
   }
 }
 
@@ -49,7 +51,7 @@ function TaskForm({ initialValues = null, onSubmit, onCancel }) {
 
   function handleChange(event) {
     const { name, value } = event.target
-    setValues((prev) => ({ ...prev, [name]: value }))
+    setValues((prev) => ({ ...prev, [name]: name === 'progress' ? Number(value) : value }))
   }
 
   function handleSubmit(event) {
@@ -69,10 +71,10 @@ function TaskForm({ initialValues = null, onSubmit, onCancel }) {
   const isEditing = Boolean(initialValues)
 
   const fieldClass =
-    'w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-[15px] text-slate-800 placeholder:text-slate-400 transition-colors focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-800'
+    'w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-[15px] text-slate-800 placeholder:text-slate-400 transition-colors focus:border-saffron-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron-400/30 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-saffron-400 dark:focus:bg-slate-800'
   const selectClass = `${fieldClass} app-select`
   const labelClass =
-    'mb-1.5 block text-sm font-semibold tracking-wide text-slate-600 dark:text-slate-300'
+    'mb-1.5 block text-sm font-semibold text-slate-600 dark:text-slate-300'
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -157,6 +159,29 @@ function TaskForm({ initialValues = null, onSubmit, onCancel }) {
             ))}
           </select>
         </div>
+      </div>
+
+      <div>
+        <div className="mb-1.5 flex items-center justify-between">
+          <label className="text-sm font-semibold text-slate-600 dark:text-slate-300" htmlFor="progress">
+            Progress
+          </label>
+          <output htmlFor="progress" className="text-sm font-semibold text-slate-800 tabular-nums dark:text-slate-100">
+            {values.progress}%
+          </output>
+        </div>
+        <input
+          id="progress"
+          name="progress"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={values.progress}
+          onChange={handleChange}
+          className="app-range w-full"
+          style={{ '--fill': `${values.progress}%` }}
+        />
       </div>
 
       <div>

@@ -10,6 +10,7 @@ const blankableString = z.string().optional();
 
 const priority = z.enum(['low', 'medium', 'high']);
 const status = z.enum(['todo', 'in-progress', 'done']);
+const progress = z.number().int().min(0).max(100);
 
 const createTaskSchema = z.object({
   title: nonEmptyTrimmed('title'),
@@ -18,6 +19,7 @@ const createTaskSchema = z.object({
   dueDate: blankableString,
   priority: priority.optional(),
   status: status.optional(),
+  progress: progress.optional(),
 });
 
 const updateTaskSchema = z.object({
@@ -27,6 +29,7 @@ const updateTaskSchema = z.object({
   dueDate: blankableString,
   priority: priority.optional(),
   status: status.optional(),
+  progress: progress.optional(),
 });
 
 const listTasksQuerySchema = z.object({

@@ -27,6 +27,7 @@ model Task {
   assignee    String
   priority    Priority @default(medium)
   dueDate     String   @default("") @db.Text
+  progress    Int      @default(0)
   status      Status   @default(todo)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

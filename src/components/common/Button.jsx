@@ -15,13 +15,13 @@
 const BASE =
   'inline-flex items-center justify-center gap-1.5 rounded-lg font-medium ' +
   'transition-all duration-150 focus:outline-none focus-visible:ring-2 ' +
-  'focus-visible:ring-indigo-500/40 focus-visible:ring-offset-1 ' +
+  'focus-visible:ring-saffron-400 focus-visible:ring-offset-2 ' +
   'focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900 ' +
   'disabled:cursor-not-allowed disabled:opacity-50'
 
 const VARIANTS = {
   primary:
-    'bg-indigo-600 text-white shadow-sm hover:bg-indigo-500 active:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:active:bg-indigo-600',
+    'bg-saffron-400 font-semibold text-slate-950 shadow-sm shadow-saffron-600/20 hover:bg-saffron-300 active:bg-saffron-500',
   secondary:
     'bg-white text-slate-700 ring-1 ring-slate-200 shadow-sm hover:bg-slate-50 hover:ring-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700 dark:hover:ring-slate-600',
   ghost:

@@ -34,6 +34,7 @@ function App() {
 
   const {
     tasks,
+    allTasks,
     assignees,
     isLoading,
     isDemo,
@@ -79,6 +80,7 @@ function App() {
     <>
       <Board
         tasks={tasks}
+        allTasks={allTasks}
         isLoading={isLoading}
         isDemo={isDemo}
         filters={filters}

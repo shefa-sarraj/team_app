@@ -8,24 +8,59 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Design tokens. Both themes are defined explicitly so nothing falls back to
+ * Palette — "planning wall".
+ *   slate   : re-tuned to a blue navy-steel scale, so every existing slate-*
+ *             utility follows it. 950 (#121a2b) is the dark page, 100 the light one.
+ *   saffron : the single accent — primary actions, active state, in progress.
+ *   leaf    : done.
+ * Rose stays Tailwind's own and is kept for overdue and high priority only.
+ */
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+
+  --color-slate-50: #f5f7fa;
+  --color-slate-100: #eef1f5;
+  --color-slate-200: #dde3eb;
+  --color-slate-300: #c3ccd8;
+  --color-slate-400: #8a96ad;
+  --color-slate-500: #66738c;
+  --color-slate-600: #4c5870;
+  --color-slate-700: #2a3854;
+  --color-slate-800: #1c2740;
+  --color-slate-900: #172136;
+  --color-slate-950: #121a2b;
+
+  --color-saffron-200: #fbe2a6;
+  --color-saffron-300: #f8cb60;
+  --color-saffron-400: #f5b82e;
+  --color-saffron-500: #e0a21a;
+  --color-saffron-600: #b98110;
+  --color-saffron-700: #8a600c;
+
+  --color-leaf-300: #7fdcbc;
+  --color-leaf-400: #4cc9a0;
+  --color-leaf-500: #2bb58a;
+  --color-leaf-600: #1f9471;
+  --color-leaf-700: #17715a;
+}
+
+/*
+ * Page tokens. Both themes are defined explicitly so nothing falls back to
  * a browser default.
  *   --page : the app background
  *   --ink  : default text color
- *   --glow : the accent wash behind the page
  */
 :root,
 :root[data-theme='light'] {
-  --page: #f4f5f7;
-  --ink: #1e293b; /* slate-800 */
-  --glow: rgba(79, 70, 229, 0.07);
+  --page: var(--color-slate-100);
+  --ink: var(--color-slate-800);
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --page: #0b0d12;
-  --ink: #e2e8f0; /* slate-200 */
-  --glow: rgba(99, 102, 241, 0.14);
+  --page: var(--color-slate-950);
+  --ink: var(--color-slate-200);
   color-scheme: dark;
 }
 
@@ -43,16 +78,8 @@ body,
 body {
   margin: 0;
   background-color: var(--page);
-  /* A faint wash of accent color at the top gives the page some depth. */
-  background-image: radial-gradient(
-    52rem 30rem at 50% -18rem,
-    var(--glow),
-    transparent 70%
-  );
-  background-attachment: fixed;
   color: var(--ink);
-  font-family:
-    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -101,9 +128,67 @@ body {
   animation: dialog-in 0.18s ease-out;
 }
 
+/* The flow bar fills in once, on first load: the board's one entrance. */
+@keyframes flow-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.animate-flow-in {
+  transform-origin: left center;
+  animation: flow-in 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Range input used for task progress in the form. */
+.app-range {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(
+      to right,
+      var(--color-saffron-400) var(--fill, 0%),
+      transparent var(--fill, 0%)
+    ),
+    var(--color-slate-200);
+  cursor: pointer;
+}
+[data-theme='dark'] .app-range {
+  background: linear-gradient(
+      to right,
+      var(--color-saffron-400) var(--fill, 0%),
+      transparent var(--fill, 0%)
+    ),
+    var(--color-slate-700);
+}
+.app-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--color-saffron-500);
+  box-shadow: 0 1px 3px rgb(18 26 43 / 0.3);
+}
+.app-range::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--color-saffron-500);
+}
+.app-range:focus-visible {
+  outline: 2px solid var(--color-saffron-400);
+  outline-offset: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-overlay-in,
-  .animate-dialog-in {
+  .animate-dialog-in,
+  .animate-flow-in {
     animation: none;
   }
 }

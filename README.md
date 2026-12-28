@@ -8,7 +8,7 @@
 ![Prisma](https://img.shields.io/badge/Prisma-1B2A4A?style=flat-square&logo=prisma&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-1B2A4A?style=flat-square&logo=postgresql&logoColor=4169E1)
 
-**Live demo:** [team-app-istjaba.vercel.app](https://team-app-istjaba.vercel.app)
+**Live demo:** [team-app-three-sigma.vercel.app](https://team-app-three-sigma.vercel.app)
 
 ## Features
 

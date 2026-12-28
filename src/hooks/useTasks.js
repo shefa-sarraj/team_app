@@ -25,6 +25,10 @@ export function useTasks(filters = {}) {
   const [assignees, setAssignees] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [errors, setErrors] = useState([])
+  const [isDemo, setIsDemo] = useState(taskService.isDemoMode())
+
+  // Show the demo-mode badge as soon as taskService falls back to demo data.
+  useEffect(() => taskService.onDemoModeChange(setIsDemo), [])
 
   function pushError(message) {
     setErrors((prev) => [...prev, { id: crypto.randomUUID(), message }])
@@ -137,6 +141,7 @@ export function useTasks(filters = {}) {
     tasks,
     assignees,
     isLoading,
+    isDemo,
     errors,
     dismissError,
     addTask,

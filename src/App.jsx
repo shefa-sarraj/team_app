@@ -36,6 +36,7 @@ function App() {
     tasks,
     assignees,
     isLoading,
+    isDemo,
     errors,
     dismissError,
     addTask,
@@ -79,6 +80,7 @@ function App() {
       <Board
         tasks={tasks}
         isLoading={isLoading}
+        isDemo={isDemo}
         filters={filters}
         assigneeOptions={assignees}
         theme={theme}

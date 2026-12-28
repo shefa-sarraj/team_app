@@ -1,0 +1,4 @@
+# Tooling, not app code: keep it out of the repository language stats.
+.specify/** linguist-vendored
+.claude/** linguist-vendored
+specs/** linguist-documentation

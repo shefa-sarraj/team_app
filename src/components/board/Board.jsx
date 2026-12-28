@@ -4,6 +4,7 @@
  * Props:
  *   - tasks           : Task[]              the already-filtered list
  *   - isLoading       : boolean
+ *   - isDemo          : boolean             true when showing demo data (API unreachable)
  *   - filters         : { priority, assignee }
  *   - assigneeOptions : string[]
  *   - theme           : 'light' | 'dark'
@@ -31,6 +32,7 @@ import BoardColumn from './BoardColumn'
 function Board({
   tasks = [],
   isLoading = false,
+  isDemo = false,
   filters,
   assigneeOptions = [],
   theme,
@@ -76,6 +78,15 @@ function Board({
           </div>
 
           <div className="flex items-center gap-2.5">
+            {isDemo && (
+              <span
+                title="The API is offline, so this board uses sample data saved in your browser."
+                className="hidden items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-600/20 sm:inline-flex dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/20"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                Demo mode
+              </span>
+            )}
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <Button variant="primary" onClick={onAddTask}>
               <svg

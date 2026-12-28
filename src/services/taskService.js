@@ -3,7 +3,8 @@
  *
  * Every function unwraps the unified { success, data, message } envelope and
  * throws a plain Error(message) when the request fails, so callers (useTasks)
- * only ever deal with either a resolved value or a rejected promise.
+ * only ever deal with either a resolved value or a rejected promise. When the
+ * backend can't be reached at all, it falls back to demoStore (see below).
  *
  * The frontend and backend run on different origins with no Vite dev proxy
  * configured (per specs/002-task-crud-frontend/research.md — CORS on the
@@ -11,15 +12,71 @@
  * directly rather than a relative path.
  */
 
+import * as demoStore from './demoStore'
+
 const API_ORIGIN = import.meta.env.VITE_API_BASE_URL || 'https://teamapp-production-2e13.up.railway.app'
 const API_BASE = `${API_ORIGIN}/api/tasks`
+const REQUEST_TIMEOUT_MS = 8000
 
-async function unwrap(response) {
-  const body = await response.json()
+/**
+ * Demo mode. When the backend can't be reached at all (offline, asleep,
+ * removed, or a CORS failure), the board switches to demoStore for the rest
+ * of the visit instead of showing an empty board full of errors. A real API
+ * answer — even an error such as a failed validation — never triggers it.
+ * VITE_DEMO_MODE=true starts in demo mode without trying the API.
+ */
+let demoMode = import.meta.env.VITE_DEMO_MODE === 'true'
+const demoListeners = new Set()
+
+export function isDemoMode() {
+  return demoMode
+}
+
+export function onDemoModeChange(listener) {
+  demoListeners.add(listener)
+  return () => demoListeners.delete(listener)
+}
+
+function enterDemoMode() {
+  if (demoMode) return
+  demoMode = true
+  demoListeners.forEach((listener) => listener(true))
+}
+
+// Thrown for "no usable answer from the server", as opposed to an API error.
+class UnreachableError extends Error {}
+
+async function request(url, options) {
+  let response
+  try {
+    response = await fetch(url, { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+  } catch {
+    throw new UnreachableError('API unreachable')
+  }
+
+  let body
+  try {
+    body = await response.json()
+  } catch {
+    throw new UnreachableError('API returned no JSON')
+  }
+
   if (!response.ok || !body.success) {
     throw new Error(body.message || 'Request failed')
   }
   return body.data
+}
+
+// Runs the API call, or the matching demoStore call once in demo mode.
+async function withFallback(apiCall, demoCall) {
+  if (demoMode) return demoCall()
+  try {
+    return await apiCall()
+  } catch (error) {
+    if (!(error instanceof UnreachableError)) throw error
+    enterDemoMode()
+    return demoCall()
+  }
 }
 
 // 'all' is the frontend's own "no filter on this field" sentinel — the
@@ -37,35 +94,47 @@ function buildQuery(filters = {}) {
   return query ? `?${query}` : ''
 }
 
-export async function listTasks(filters = {}) {
-  const response = await fetch(`${API_BASE}${buildQuery(filters)}`)
-  return unwrap(response)
+export function listTasks(filters = {}) {
+  return withFallback(
+    () => request(`${API_BASE}${buildQuery(filters)}`),
+    () => demoStore.listTasks(filters),
+  )
 }
 
-export async function listAssignees() {
-  const response = await fetch(`${API_BASE}/assignees`)
-  return unwrap(response)
+export function listAssignees() {
+  return withFallback(
+    () => request(`${API_BASE}/assignees`),
+    () => demoStore.listAssignees(),
+  )
 }
 
-export async function createTask(values) {
-  const response = await fetch(API_BASE, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(values),
-  })
-  return unwrap(response)
+export function createTask(values) {
+  return withFallback(
+    () =>
+      request(API_BASE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      }),
+    () => demoStore.createTask(values),
+  )
 }
 
-export async function updateTask(id, changes) {
-  const response = await fetch(`${API_BASE}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(changes),
-  })
-  return unwrap(response)
+export function updateTask(id, changes) {
+  return withFallback(
+    () =>
+      request(`${API_BASE}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(changes),
+      }),
+    () => demoStore.updateTask(id, changes),
+  )
 }
 
-export async function deleteTask(id) {
-  const response = await fetch(`${API_BASE}/${id}`, { method: 'DELETE' })
-  return unwrap(response)
+export function deleteTask(id) {
+  return withFallback(
+    () => request(`${API_BASE}/${id}`, { method: 'DELETE' }),
+    () => demoStore.deleteTask(id),
+  )
 }

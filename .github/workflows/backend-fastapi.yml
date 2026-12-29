@@ -1,0 +1,42 @@
+name: FastAPI backend
+
+on:
+  push:
+    paths: ["backend-fastapi/**", ".github/workflows/backend-fastapi.yml"]
+  pull_request:
+    paths: ["backend-fastapi/**", ".github/workflows/backend-fastapi.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-fastapi
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: teamapp_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/teamapp_test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Tests on SQLite
+        run: uv run pytest -q
+      - name: Migrations
+        run: uv run alembic upgrade head && uv run alembic downgrade base
+      - name: Tests on PostgreSQL
+        run: uv run pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/teamapp_test

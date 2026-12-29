@@ -6,7 +6,7 @@
  *   - activeAssignee   : string                    'all' or a name
  *   - onSelectAssignee : (name | 'all') => void    filters the board by person
  *   - theme, onToggleTheme
- *   - isDemo           : boolean                   shows the demo-data note
+ *   - isDemo           : boolean                   shows the saved-in-this-browser note
  *
  * The team list is the assignee filter: picking a person narrows the board to
  * their tasks, "Everyone" clears it. Each row shows how many of that person's
@@ -131,7 +131,7 @@ function Sidebar({
       <div className="mt-4 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700/70">
         {isDemo && (
           <p className="rounded-lg bg-saffron-200/60 px-3 py-2 text-[13px] leading-snug text-saffron-700 dark:bg-saffron-400/10 dark:text-saffron-200">
-            Demo data. The API is offline, so changes stay in this browser.
+            Your tasks are saved in this browser only, so each visitor gets their own board.
           </p>
         )}
         <div className="flex items-center justify-between px-1">

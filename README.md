@@ -8,7 +8,7 @@
 ![Prisma](https://img.shields.io/badge/Prisma-1B2A4A?style=flat-square&logo=prisma&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-1B2A4A?style=flat-square&logo=postgresql&logoColor=4169E1)
 
-**Live demo:** [team-app-three-sigma.vercel.app](https://team-app-three-sigma.vercel.app)
+**Live demo:** [team-app-three-sigma.vercel.app](https://team-app-three-sigma.vercel.app). Each visitor gets their own board, saved in their browser.
 
 ## Features
 
@@ -51,11 +51,11 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_BASE_URL` in a `.env` file to point the frontend at your backend (for example `http://localhost:4000`).
+Set `VITE_API_BASE_URL` in a `.env` file to point the frontend at your backend (for example `http://localhost:4000`). Without it, the app runs on its own and keeps tasks in the browser.
 
-**Demo mode**
+**Browser storage**
 
-If the API can't be reached, the board switches to demo mode: it shows sample tasks and keeps your changes in the browser (localStorage), with a "Demo mode" badge in the header. Set `VITE_DEMO_MODE=true` to start in demo mode without calling the API.
+With no `VITE_API_BASE_URL`, the board keeps tasks in the browser (localStorage): it starts with sample tasks, and every visitor's changes stay on their own device. The live demo runs this way. When an API URL is set but the API can't be reached, the board falls back to the same mode. Set `VITE_DEMO_MODE=true` to use browser storage even when an API URL is set.
 
 ## Project structure
 

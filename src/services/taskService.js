@@ -6,6 +6,10 @@
  * only ever deal with either a resolved value or a rejected promise. When the
  * backend can't be reached at all, it falls back to demoStore (see below).
  *
+ * Without VITE_API_BASE_URL there is no backend to call: every visitor gets
+ * their own board, saved in their browser by demoStore. This is how the public
+ * deployment runs.
+ *
  * The frontend and backend run on different origins with no Vite dev proxy
  * configured (per specs/002-task-crud-frontend/research.md — CORS on the
  * backend handles this instead), so requests target the backend's own origin
@@ -14,7 +18,7 @@
 
 import * as demoStore from './demoStore'
 
-const API_ORIGIN = import.meta.env.VITE_API_BASE_URL || 'https://teamapp-production-2e13.up.railway.app'
+const API_ORIGIN = import.meta.env.VITE_API_BASE_URL || ''
 const API_BASE = `${API_ORIGIN}/api/tasks`
 const REQUEST_TIMEOUT_MS = 8000
 
@@ -23,9 +27,10 @@ const REQUEST_TIMEOUT_MS = 8000
  * removed, or a CORS failure), the board switches to demoStore for the rest
  * of the visit instead of showing an empty board full of errors. A real API
  * answer — even an error such as a failed validation — never triggers it.
- * VITE_DEMO_MODE=true starts in demo mode without trying the API.
+ * VITE_DEMO_MODE=true, or no VITE_API_BASE_URL, starts in this mode without
+ * trying the API.
  */
-let demoMode = import.meta.env.VITE_DEMO_MODE === 'true'
+let demoMode = import.meta.env.VITE_DEMO_MODE === 'true' || !API_ORIGIN
 const demoListeners = new Set()
 
 export function isDemoMode() {

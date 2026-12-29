@@ -5,7 +5,7 @@
  *   - tasks           : Task[]              the already-filtered list
  *   - allTasks        : Task[]              every task, for the sidebar team counts
  *   - isLoading       : boolean
- *   - isDemo          : boolean             true when showing demo data (API unreachable)
+ *   - isDemo          : boolean             true when tasks live in this browser (no API)
  *   - filters         : { priority, assignee }
  *   - assigneeOptions : string[]
  *   - theme           : 'light' | 'dark'
@@ -94,10 +94,10 @@ function Board({
           <div className="flex items-center gap-2">
             {isDemo && (
               <span
-                title="The API is offline, so this board uses sample data saved in your browser."
-                className="rounded-full bg-saffron-200/70 px-2.5 py-0.5 text-xs font-medium text-saffron-700 dark:bg-saffron-400/10 dark:text-saffron-200"
+                title="Your tasks are saved in this browser only."
+                className="whitespace-nowrap rounded-full bg-saffron-200/70 px-2.5 py-0.5 text-xs font-medium text-saffron-700 dark:bg-saffron-400/10 dark:text-saffron-200"
               >
-                Demo data
+                Saved locally
               </span>
             )}
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />

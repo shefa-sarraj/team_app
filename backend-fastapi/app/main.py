@@ -6,6 +6,7 @@ Interactive API docs are served at /docs.
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from app.config import get_settings
 from app.errors import register_error_handlers
@@ -29,6 +30,12 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(health_router)
     app.include_router(tasks_router)
+
+    @app.get("/", include_in_schema=False)
+    def root() -> RedirectResponse:
+        # The bare URL opens the interactive docs.
+        return RedirectResponse("/docs")
+
     return app
 
 

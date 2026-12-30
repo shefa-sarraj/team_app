@@ -243,3 +243,9 @@ def test_cors_allows_the_local_frontend(client):
         headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "PUT"},
     )
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_root_opens_the_docs(client):
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"

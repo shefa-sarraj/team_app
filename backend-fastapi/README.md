@@ -2,6 +2,8 @@
 
 A Python version of the Team Task Board REST API, built with **FastAPI**, **SQLAlchemy 2**, **Pydantic v2** and **Alembic**.
 
+**Live:** [team-app-api.vercel.app/docs](https://team-app-api.vercel.app/docs), deployed on Vercel with a Neon PostgreSQL database.
+
 It is a drop-in replacement for the Express backend in [`../backend`](../backend): same routes, same `{ success, data, message }` responses, same validation messages, and the same PostgreSQL tables. The React frontend works with either one without changes, and both can run on the same database.
 
 ## Stack
@@ -28,6 +30,8 @@ uv run uvicorn app.main:app --reload --port 4000
 ```
 
 Then open http://localhost:4000/docs, or point the frontend at it with `VITE_API_BASE_URL=http://localhost:4000`.
+
+**Deploying on Vercel:** import the repository with `backend-fastapi` as the Root Directory (Vercel detects FastAPI), and connect a Neon database from the project's Storage tab, which sets `DATABASE_URL`. Create the tables once with `alembic upgrade head`, or run the SQL from `alembic upgrade head --sql` in the database's SQL editor, then redeploy so the new variables apply.
 
 **Already ran the Express backend's Prisma migrations on this database?** The table is already there, so mark it as migrated instead:
 

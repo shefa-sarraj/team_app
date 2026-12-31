@@ -13,6 +13,8 @@
 
 **Live demo:** [team-app-three-sigma.vercel.app](https://team-app-three-sigma.vercel.app). Each visitor gets their own board, saved in their browser.
 
+**Live API (FastAPI):** [team-app-api.vercel.app/docs](https://team-app-api.vercel.app/docs). Interactive docs where you can call every endpoint, on Vercel with a Neon PostgreSQL database. It is a shared demo database, so anyone can change its tasks.
+
 ## Features
 
 - Dashboard layout: a sidebar with the team, a stats row and a **To do** / **In progress** / **Done** board

@@ -1,6 +1,6 @@
 [project]
 name = "team-task-board-api"
-version = "1.0.0"
+version = "3.0.0"
 description = "FastAPI version of the Team Task Board REST API"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,6 +12,9 @@ dependencies = [
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
     "alembic>=1.14",
+    "pyjwt>=2.10",
+    "pwdlib[argon2]>=0.2",
+    "email-validator>=2.2",
 ]
 
 [dependency-groups]

@@ -8,6 +8,7 @@ SQLAlchemy + psycopg form here, and Prisma-only query parameters are dropped.
 from functools import lru_cache
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Query parameters Prisma understands but libpq (psycopg) rejects.
@@ -22,6 +23,13 @@ class Settings(BaseSettings):
 
     database_url: str
     client_origin: str = ""
+
+    # Signs the login tokens: a long random value, at least 32 characters.
+    # Make one with: python -c "import secrets; print(secrets.token_urlsafe(48))"
+    jwt_secret: str = Field(min_length=32)
+    token_days: int = 7
+    # Demo accounts, and their tasks, are deleted this long after they are made.
+    demo_hours: int = 24
 
     @property
     def sqlalchemy_url(self) -> str:

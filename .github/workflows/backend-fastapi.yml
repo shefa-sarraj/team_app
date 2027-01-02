@@ -25,6 +25,8 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/teamapp_test
+      # Only signs tokens inside the test run; the deployed API uses its own secret.
+      JWT_SECRET: ci-only-secret-used-by-the-test-run-0000
 
     steps:
       - uses: actions/checkout@v4

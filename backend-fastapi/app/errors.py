@@ -41,8 +41,14 @@ def validation_message(error: dict[str, Any]) -> str:
         return "Request body is not valid JSON"
     if not field and kind in ("model_attributes_type", "dict_type", "model_type"):
         return "Request body must be a JSON object"
+    if kind == "string_too_short" and ctx.get("min_length", 1) > 1:
+        return f"{field} must be at least {ctx['min_length']} characters"
     if kind == "missing" or kind == "string_too_short":
         return f"{field} is required"
+    if kind == "string_too_long":
+        return f"{field} must be at most {ctx.get('max_length')} characters"
+    if kind == "value_error" and field == "email":
+        return "email must be a valid email address"
     if kind == "enum":
         return f"{field} must be one of: {ctx.get('expected', '')}".replace("'", "")
     if kind in ("greater_than_equal", "less_than_equal"):

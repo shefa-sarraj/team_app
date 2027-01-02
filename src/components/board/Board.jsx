@@ -15,6 +15,7 @@
  *   - onEditTask      : (task) => void      opens the "edit task" form
  *   - onDeleteTask    : (task) => void      asks App to confirm + delete
  *   - onMoveTask      : (id, status) => void   drag-and-drop between columns
+ *   - account         : { user, onSignOut, onSignIn }   see Sidebar
  *
  * Layout: a sidebar (large screens) with the team list as the assignee filter,
  * and a main area with the page header, the stats row, the filter bar and one
@@ -26,7 +27,7 @@ import { COLUMNS } from '../../constants/board'
 import Button from '../common/Button'
 import ThemeToggle from '../common/ThemeToggle'
 import FilterBar from '../filters/FilterBar'
-import Sidebar from '../layout/Sidebar'
+import Sidebar, { SignOutIcon } from '../layout/Sidebar'
 import StatsRow from '../stats/StatsRow'
 import BoardColumn from './BoardColumn'
 
@@ -66,6 +67,7 @@ function Board({
   onEditTask,
   onDeleteTask,
   onMoveTask,
+  account = { user: null },
 }) {
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -83,6 +85,7 @@ function Board({
         theme={theme}
         onToggleTheme={onToggleTheme}
         isDemo={isDemo}
+        account={account}
       />
 
       <div className="min-w-0 flex-1">
@@ -101,6 +104,22 @@ function Board({
               </span>
             )}
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            {account.user && (
+              <button
+                type="button"
+                onClick={account.onSignOut}
+                aria-label={`Sign out ${account.user.name}`}
+                title="Sign out"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400 dark:text-slate-400 dark:ring-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              >
+                <SignOutIcon />
+              </button>
+            )}
+            {!account.user && account.onSignIn && (
+              <Button size="sm" onClick={account.onSignIn}>
+                Sign in
+              </Button>
+            )}
           </div>
         </div>
 

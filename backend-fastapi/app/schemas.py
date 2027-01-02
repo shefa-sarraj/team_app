@@ -10,8 +10,10 @@ from datetime import datetime
 from typing import Annotated, Any, Generic, TypeVar
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
+    EmailStr,
     Field,
     StringConstraints,
     field_serializer,
@@ -24,6 +26,8 @@ from app.models import Priority, Status
 
 NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Progress = Annotated[int, Field(strict=True, ge=0, le=100)]
+# Lowercased so the same address always finds the same account.
+Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
 class CamelModel(BaseModel):
@@ -81,6 +85,32 @@ class TaskOut(CamelModel):
     def _iso_utc(self, value: datetime) -> str:
         # Same format as Prisma's JSON output: 2026-12-28T13:53:53.042Z
         return value.strftime("%Y-%m-%dT%H:%M:%S.") + f"{value.microsecond // 1000:03d}Z"
+
+
+class RegisterIn(CamelModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    email: Email
+    # Not stripped: spaces are allowed in passwords.
+    password: Annotated[str, StringConstraints(min_length=8, max_length=128)]
+
+
+class LoginIn(CamelModel):
+    email: Email
+    password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
+class UserOut(CamelModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, from_attributes=True)
+
+    id: str
+    name: str
+    email: str
+    is_demo: bool
+
+
+class AuthOut(CamelModel):
+    token: str
+    user: UserOut
 
 
 class DeletedTask(BaseModel):

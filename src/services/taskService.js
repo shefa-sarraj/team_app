@@ -1,36 +1,22 @@
 /**
- * taskService — the only place that knows about the backend's HTTP contract.
+ * taskService — the task calls the board makes.
  *
- * Every function unwraps the unified { success, data, message } envelope and
- * throws a plain Error(message) when the request fails, so callers (useTasks)
- * only ever deal with either a resolved value or a rejected promise. When the
- * backend can't be reached at all, it falls back to demoStore (see below).
+ * With accounts (VITE_API_BASE_URL set), every call goes to the API as the
+ * signed-in user (api.js adds the token), so each person has their own tasks.
  *
- * Without VITE_API_BASE_URL there is no backend to call: every visitor gets
- * their own board, saved in their browser by demoStore. This is how the public
- * deployment runs.
- *
- * The frontend and backend run on different origins with no Vite dev proxy
- * configured (per specs/002-task-crud-frontend/research.md — CORS on the
- * backend handles this instead), so requests target the backend's own origin
- * directly rather than a relative path.
+ * Browser storage: without an API, or when someone picks "Continue without an
+ * account", tasks live in this browser instead (demoStore). The same happens
+ * for the rest of a visit if the API can't be reached at all, so the board
+ * never turns into an empty page full of errors. A real API answer, even an
+ * error such as a failed validation, never triggers it.
  */
 
+import { ACCOUNTS_ENABLED, UnreachableError, request } from './api'
 import * as demoStore from './demoStore'
 
-const API_ORIGIN = import.meta.env.VITE_API_BASE_URL || ''
-const API_BASE = `${API_ORIGIN}/api/tasks`
-const REQUEST_TIMEOUT_MS = 8000
+const MODE_KEY = 'team-app.mode'
 
-/**
- * Demo mode. When the backend can't be reached at all (offline, asleep,
- * removed, or a CORS failure), the board switches to demoStore for the rest
- * of the visit instead of showing an empty board full of errors. A real API
- * answer — even an error such as a failed validation — never triggers it.
- * VITE_DEMO_MODE=true, or no VITE_API_BASE_URL, starts in this mode without
- * trying the API.
- */
-let demoMode = import.meta.env.VITE_DEMO_MODE === 'true' || !API_ORIGIN
+let demoMode = !ACCOUNTS_ENABLED || localStorage.getItem(MODE_KEY) === 'local'
 const demoListeners = new Set()
 
 export function isDemoMode() {
@@ -42,44 +28,27 @@ export function onDemoModeChange(listener) {
   return () => demoListeners.delete(listener)
 }
 
-function enterDemoMode() {
-  if (demoMode) return
-  demoMode = true
-  demoListeners.forEach((listener) => listener(true))
+function setDemoMode(next) {
+  if (demoMode === next) return
+  demoMode = next
+  demoListeners.forEach((listener) => listener(next))
 }
 
-// Thrown for "no usable answer from the server", as opposed to an API error.
-class UnreachableError extends Error {}
-
-async function request(url, options) {
-  let response
-  try {
-    response = await fetch(url, { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-  } catch {
-    throw new UnreachableError('API unreachable')
-  }
-
-  let body
-  try {
-    body = await response.json()
-  } catch {
-    throw new UnreachableError('API returned no JSON')
-  }
-
-  if (!response.ok || !body.success) {
-    throw new Error(body.message || 'Request failed')
-  }
-  return body.data
+/** Switches to (or back from) keeping tasks in this browser, remembered on reload. */
+export function setBrowserStorage(enabled) {
+  if (enabled) localStorage.setItem(MODE_KEY, 'local')
+  else localStorage.removeItem(MODE_KEY)
+  setDemoMode(enabled || !ACCOUNTS_ENABLED)
 }
 
-// Runs the API call, or the matching demoStore call once in demo mode.
+// Runs the API call, or the matching demoStore call in browser-storage mode.
 async function withFallback(apiCall, demoCall) {
   if (demoMode) return demoCall()
   try {
     return await apiCall()
   } catch (error) {
     if (!(error instanceof UnreachableError)) throw error
-    enterDemoMode()
+    setDemoMode(true)
     return demoCall()
   }
 }
@@ -101,45 +70,35 @@ function buildQuery(filters = {}) {
 
 export function listTasks(filters = {}) {
   return withFallback(
-    () => request(`${API_BASE}${buildQuery(filters)}`),
+    () => request(`/api/tasks${buildQuery(filters)}`),
     () => demoStore.listTasks(filters),
   )
 }
 
 export function listAssignees() {
   return withFallback(
-    () => request(`${API_BASE}/assignees`),
+    () => request('/api/tasks/assignees'),
     () => demoStore.listAssignees(),
   )
 }
 
 export function createTask(values) {
   return withFallback(
-    () =>
-      request(API_BASE, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      }),
+    () => request('/api/tasks', { method: 'POST', body: values }),
     () => demoStore.createTask(values),
   )
 }
 
 export function updateTask(id, changes) {
   return withFallback(
-    () =>
-      request(`${API_BASE}/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(changes),
-      }),
+    () => request(`/api/tasks/${id}`, { method: 'PUT', body: changes }),
     () => demoStore.updateTask(id, changes),
   )
 }
 
 export function deleteTask(id) {
   return withFallback(
-    () => request(`${API_BASE}/${id}`, { method: 'DELETE' }),
+    () => request(`/api/tasks/${id}`, { method: 'DELETE' }),
     () => demoStore.deleteTask(id),
   )
 }

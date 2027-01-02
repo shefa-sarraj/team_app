@@ -7,6 +7,8 @@
  *   - onSelectAssignee : (name | 'all') => void    filters the board by person
  *   - theme, onToggleTheme
  *   - isDemo           : boolean                   shows the saved-in-this-browser note
+ *   - account          : { user, onSignOut, onSignIn }   the signed-in user, or
+ *                        user null with onSignIn when tasks are in this browser
  *
  * The team list is the assignee filter: picking a person narrows the board to
  * their tasks, "Everyone" clears it. Each row shows how many of that person's
@@ -55,6 +57,50 @@ function TeamRow({ label, count, isActive, onClick, avatar }) {
   )
 }
 
+export function SignOutIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M12 6.5 15.5 10 12 13.5M15.5 10H8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function AccountCard({ account }) {
+  const { user, onSignOut, onSignIn } = account
+  if (!user) {
+    if (!onSignIn) return null
+    return (
+      <button
+        type="button"
+        onClick={onSignIn}
+        className="w-full rounded-lg px-2.5 py-2 text-left text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800"
+      >
+        Sign in to keep tasks across devices
+      </button>
+    )
+  }
+  return (
+    <div className="flex items-center gap-2.5 px-1">
+      <Avatar name={user.name} size="md" />
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="truncate text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+          {user.name}
+        </p>
+        <p
+          className="truncate text-xs text-slate-500 dark:text-slate-400"
+          title={user.isDemo ? 'Deleted 24 hours after it was made' : user.email}
+        >
+          {user.isDemo ? 'Temporary demo account' : user.email}
+        </p>
+      </div>
+      <button type="button" onClick={onSignOut} aria-label="Sign out" title="Sign out" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100">
+        <SignOutIcon />
+      </button>
+    </div>
+  )
+}
+
 function Sidebar({
   team = [],
   activeAssignee = 'all',
@@ -62,6 +108,7 @@ function Sidebar({
   theme,
   onToggleTheme,
   isDemo = false,
+  account = { user: null },
 }) {
   const openTotal = team.reduce((sum, person) => sum + person.open, 0)
 
@@ -134,6 +181,7 @@ function Sidebar({
             Your tasks are saved in this browser only, so each visitor gets their own board.
           </p>
         )}
+        <AccountCard account={account} />
         <div className="flex items-center justify-between px-1">
           <span className="text-sm text-slate-500 dark:text-slate-400">
             {theme === 'dark' ? 'Dark theme' : 'Light theme'}
